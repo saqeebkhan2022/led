@@ -6,8 +6,8 @@ import { defaults } from './symbols';
 
 export default function Home() {
   const [symbols, setSymbols] = useState(defaults.join('\n'));
-  const [scale, setScale] = useState('2.5');
-  const [width, setWidth] = useState('1536');
+  const [scale, setScale] = useState('3');
+  const [width, setWidth] = useState('3456');
   const [height, setHeight] = useState('128');
   const [copied, setCopied] = useState(false);
 
@@ -24,22 +24,18 @@ export default function Home() {
       height,
     }).toString();
 
-  const copyDisplayUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(
-        window.location.origin + path
-      );
+  const copyUrl = async () => {
+    const url = window.location.origin + path;
 
+    try {
+      await navigator.clipboard.writeText(url);
       setCopied(true);
 
       setTimeout(() => {
         setCopied(false);
       }, 2000);
-    } catch (error) {
-      window.prompt(
-        'Copy display URL:',
-        window.location.origin + path
-      );
+    } catch {
+      window.prompt('Copy LED display URL', url);
     }
   };
 
@@ -48,29 +44,26 @@ export default function Home() {
       <h1>Live Market Ticker</h1>
 
       <p>
-        Official TradingView market widget. Market availability
-        and delay depend on the provider.
+        TradingView Live Market Display
       </p>
 
       <label>
-        Symbols (one per line)
+        Trading Symbols
 
         <textarea
           value={symbols}
-          onChange={(e) => setSymbols(e.target.value)}
           rows={10}
+          onChange={(e) => setSymbols(e.target.value)}
         />
       </label>
 
       <label>
-        LED Width
+        LED Screen Width
 
         <select
           value={width}
           onChange={(e) => setWidth(e.target.value)}
         >
-          <option value="1024">1024 px</option>
-          <option value="1280">1280 px</option>
           <option value="1536">1536 px</option>
           <option value="1920">1920 px</option>
           <option value="2560">2560 px</option>
@@ -80,7 +73,7 @@ export default function Home() {
       </label>
 
       <label>
-        LED Height
+        LED Screen Height
 
         <select
           value={height}
@@ -89,37 +82,30 @@ export default function Home() {
           <option value="64">64 px</option>
           <option value="96">96 px</option>
           <option value="128">128 px</option>
-          <option value="160">160 px</option>
           <option value="192">192 px</option>
           <option value="256">256 px</option>
-          <option value="320">320 px</option>
           <option value="384">384 px</option>
           <option value="512">512 px</option>
         </select>
       </label>
 
       <label>
-        Widget Scale
+        Ticker Size: {scale}x
 
-        <select
+        <input
+          type="range"
+          min="1"
+          max="5"
+          step="0.1"
           value={scale}
           onChange={(e) => setScale(e.target.value)}
-        >
-          <option value="1">1x</option>
-          <option value="1.25">1.25x</option>
-          <option value="1.5">1.5x</option>
-          <option value="1.75">1.75x</option>
-          <option value="2">2x</option>
-          <option value="2.25">2.25x</option>
-          <option value="2.5">2.5x</option>
-          <option value="2.75">2.75x</option>
-          <option value="3">3x</option>
-          <option value="3.5">3.5x</option>
-          <option value="4">4x</option>
-          <option value="4.5">4.5x</option>
-          <option value="5">5x</option>
-        </select>
+          style={{ width: '100%' }}
+        />
       </label>
+
+      <p>
+        Resolution: {width} × {height}
+      </p>
 
       <p>
         <a
@@ -132,42 +118,37 @@ export default function Home() {
 
         {' '}
 
-        <button onClick={copyDisplayUrl}>
+        <button onClick={copyUrl}>
           {copied ? 'URL Copied!' : 'Copy Display URL'}
         </button>
       </p>
 
-      <h2>Live Preview</h2>
-
-      <p>
-        Resolution: {width} × {height} px |
-        Scale: {scale}x
-      </p>
+      <h2>Live Ticker Preview</h2>
 
       <div
         style={{
           width: '100%',
-          backgroundColor: '#000',
+          background: '#000',
           overflow: 'hidden',
           borderRadius: '6px',
         }}
       >
         <iframe
-          title="Live Ticker Preview"
+          title="Live Market Ticker"
           src={path}
           style={{
             width: '100%',
             height: `${height}px`,
             border: 'none',
             display: 'block',
-            backgroundColor: '#000',
+            background: '#000',
           }}
         />
       </div>
 
       <p>
-        TradingView controls scrolling, prices and branding.
-        No simulated quotes are used.
+        Market data provided by TradingView.
+        Availability and delays depend on the market.
       </p>
     </main>
   );
